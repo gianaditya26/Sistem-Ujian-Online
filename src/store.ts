@@ -28,6 +28,13 @@ export interface Question {
   device?: string;
 }
 
+export interface SessionPin {
+  id: string;
+  pin: string;
+  description: string;
+  isActive: boolean;
+}
+
 export interface StudentStats {
   cheatAttempts: number;
   score: number | null;
@@ -56,6 +63,11 @@ interface AppState {
   questions: Question[];
   addQuestion: (question: Question) => void;
   deleteQuestion: (id: string) => void;
+
+  sessionPins: SessionPin[];
+  addSessionPin: (pin: SessionPin) => void;
+  updateSessionPin: (id: string, pin: Partial<SessionPin>) => void;
+  deleteSessionPin: (id: string) => void;
 
   // subjectId -> studentId -> StudentStats
   examRecords: Record<string, Record<string, StudentStats>>;
@@ -121,6 +133,13 @@ export const useStore = create<AppState>((set) => ({
   questions: [],
   addQuestion: (question) => set((state) => ({ questions: [...state.questions, question] })),
   deleteQuestion: (id) => set((state) => ({ questions: state.questions.filter((q) => q.id !== id) })),
+
+  sessionPins: [{ id: 'p1', pin: '123456', description: 'Sesi Pagi', isActive: true }],
+  addSessionPin: (pin) => set((state) => ({ sessionPins: [...state.sessionPins, pin] })),
+  updateSessionPin: (id, pin) => set((state) => ({
+    sessionPins: state.sessionPins.map((p) => (p.id === id ? { ...p, ...pin } : p))
+  })),
+  deleteSessionPin: (id) => set((state) => ({ sessionPins: state.sessionPins.filter((p) => p.id !== id) })),
 
   examRecords: {},
   initializeExamRecord: (subjectId, studentId) => set((state) => {

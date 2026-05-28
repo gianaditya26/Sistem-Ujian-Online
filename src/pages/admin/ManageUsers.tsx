@@ -59,45 +59,48 @@ export default function ManageUsers() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase tracking-widest font-bold">
-                <th className="p-4 pl-6">Nama Lengkap</th>
-                <th className="p-4">Username</th>
-                <th className="p-4">Peran</th>
-                <th className="p-4 text-right pr-6">Aksi</th>
+                <th className="p-3 sm:p-4 pl-4 sm:pl-6">Nama Lengkap</th>
+                <th className="p-3 sm:p-4 hidden sm:table-cell">Username</th>
+                <th className="p-3 sm:p-4">Peran</th>
+                <th className="p-3 sm:p-4 text-right pr-4 sm:pr-6">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {users.map((user) => (
                 <tr key={user.id} className="hover:bg-slate-50/50 transition-colors group">
-                  <td className="p-4 pl-6">
+                  <td className="p-3 sm:p-4 pl-4 sm:pl-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-800 font-bold text-xs border border-slate-200 shadow-sm">
+                      <div className="w-8 h-8 rounded-full bg-slate-100 hidden sm:flex items-center justify-center text-slate-800 font-bold text-xs border border-slate-200 shadow-sm">
                         {user.name.charAt(0)}
                       </div>
-                      <span className="font-bold text-slate-800">{user.name}</span>
+                      <div className="flex flex-col">
+                        <span className="font-bold text-slate-800 text-sm">{user.name}</span>
+                        <span className="text-[10px] text-slate-400 sm:hidden lowercase">{user.username}</span>
+                      </div>
                     </div>
                   </td>
-                  <td className="p-4">
+                  <td className="p-3 sm:p-4 hidden sm:table-cell">
                     <code className="text-[10px] bg-slate-100 text-slate-600 px-2 py-1 rounded font-bold uppercase tracking-wider border border-slate-200">
                       {user.username}
                     </code>
                   </td>
-                  <td className="p-4">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-sm ${
+                  <td className="p-3 sm:p-4">
+                    <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider shadow-sm ${
                       user.role === 'admin' ? 'bg-purple-100 text-purple-700 border border-purple-200' :
                       user.role === 'teacher' ? 'bg-orange-100 text-orange-700 border border-orange-200' :
                       'bg-blue-50 text-blue-700 border border-blue-200'
                     }`}>
-                      {user.role === 'admin' && <ShieldCheck size={12} />}
-                      {user.role === 'student' && <UserIcon size={12} />}
-                      {user.role.toUpperCase()}
+                      {user.role === 'admin' && <ShieldCheck size={12} className="hidden sm:block" />}
+                      {user.role === 'student' && <UserIcon size={12} className="hidden sm:block" />}
+                      {user.role}
                     </span>
                   </td>
-                  <td className="p-4 pr-6 text-right">
-                     <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => handleEdit(user)} className="p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg bg-slate-50 border border-slate-200 shadow-sm transition-colors">
+                  <td className="p-3 sm:p-4 pr-4 sm:pr-6 text-right w-24">
+                     <div className="flex justify-end gap-1 sm:gap-2">
+                        <button onClick={() => handleEdit(user)} className="p-1.5 sm:p-2 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg bg-slate-50 border border-slate-200 shadow-sm transition-colors">
                           <Edit2 size={14} />
                         </button>
-                        <button onClick={() => deleteUser(user.id)} className="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg bg-slate-50 border border-slate-200 shadow-sm transition-colors" disabled={user.role === 'admin'}>
+                        <button onClick={() => deleteUser(user.id)} className="p-1.5 sm:p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg bg-slate-50 border border-slate-200 shadow-sm transition-colors" disabled={user.role === 'admin'}>
                           <Trash2 size={14} />
                         </button>
                      </div>

@@ -7,11 +7,11 @@ import { db } from '../../lib/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
 
 export default function StudentDashboard() {
-  const { currentUser, subjects, examRecords, logout, setVerifiedStatus } = useStore();
+  const { currentUser, subjects, examRecords, logout, setVerifiedStatus, sessionPins } = useStore();
   const navigate = useNavigate();
 
-  const [qrToken, setQrToken] = useState('');
-  const [timeLeft, setTimeLeft] = useState(180); // 3 minutes in seconds
+  const [pinInput, setPinInput] = useState('');
+  const [errorInput, setErrorInput] = useState('');
   
   const isVerified = currentUser?.isVerified;
 
@@ -26,32 +26,22 @@ export default function StudentDashboard() {
     }
   }, [currentUser?.id, setVerifiedStatus]);
 
-  useEffect(() => {
-    if (!isVerified) {
-      generateQR();
-      const initialTime = Date.now();
-      
-      const timer = setInterval(() => {
-        const passedSeconds = Math.floor((Date.now() - initialTime) / 1000);
-        const remaining = Math.max(0, 180 - passedSeconds);
-        setTimeLeft(remaining);
-        
-        if (remaining === 0) {
-          clearInterval(timer);
-        }
-      }, 1000);
-
-      return () => clearInterval(timer);
+  const handleVerifyPin = () => {
+    if (!pinInput.trim()) {
+      setErrorInput('Silakan masukkan PIN.');
+      return;
     }
-  }, [isVerified]);
-
-  const generateQR = () => {
-    const payload = {
-      studentId: currentUser?.id,
-      timestamp: Date.now()
-    };
-    setQrToken(JSON.stringify(payload));
-    setTimeLeft(180);
+    
+    // Find active PIN
+    const validPin = sessionPins.find(p => p.isActive && p.pin.toUpperCase() === pinInput.toUpperCase());
+    
+    if (validPin) {
+      // Verified
+      setVerifiedStatus(true);
+      setErrorInput('');
+    } else {
+      setErrorInput('PIN tidak valid atau sesi belum aktif.');
+    }
   };
 
   const formatTime = (seconds: number) => {
@@ -85,33 +75,31 @@ export default function StudentDashboard() {
           <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-6">
              <ShieldCheck size={32} className="text-blue-600" />
           </div>
-          <h2 className="text-2xl font-bold text-slate-800 mb-2">Verifikasi Kehadiran</h2>
+          <h2 className="text-2xl font-bold text-slate-800 mb-2">Verifikasi Sesi</h2>
           <p className="text-slate-500 text-sm mb-8 max-w-xs">
-            Minta Guru Pengawas untuk memindai kode QR ini agar Anda bisa mulai ujian.
+            Masukkan PIN atau TOKEN sesi yang diberikan oleh pengawas ujian.
           </p>
 
-          <div className={`p-4 bg-white border rounded-2xl transition-all duration-300 ${timeLeft === 0 ? 'border-red-200 opacity-50 blur-sm' : 'border-slate-200 shadow-sm'}`}>
-             <QRCodeSVG value={qrToken || 'loading'} size={200} />
-          </div>
-
-          <div className="mt-8 mb-4 w-full">
-            {timeLeft > 0 ? (
-               <div className="bg-slate-50 text-slate-800 font-mono font-bold text-xl py-3 rounded-xl border border-slate-200">
-                 {formatTime(timeLeft)}
-               </div>
-            ) : (
-               <button 
-                 onClick={generateQR}
-                 className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm uppercase tracking-wider py-3.5 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
-               >
-                 <RefreshCw size={20} />
-                 Buat Kode Baru
-               </button>
-            )}
-          </div>
-          {timeLeft === 0 && (
-            <p className="text-sm text-red-500 font-medium animate-pulse">Kode QR telah kadaluarsa!</p>
-          )}
+          <form onSubmit={(e) => { e.preventDefault(); handleVerifyPin(); }} className="w-full space-y-4">
+             <div>
+               <input 
+                 type="text"
+                 value={pinInput}
+                 onChange={(e) => setPinInput(e.target.value)}
+                 placeholder="MASUKKAN PIN"
+                 className="w-full bg-slate-50 border border-slate-200 px-5 py-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 transition-all font-mono font-bold text-center tracking-widest uppercase text-xl placeholder:text-slate-400 placeholder:font-sans placeholder:text-sm placeholder:tracking-normal"
+               />
+               {errorInput && <p className="text-red-500 text-xs font-medium mt-2">{errorInput}</p>}
+             </div>
+             
+             <button 
+                type="submit"
+                className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm uppercase tracking-wider py-4 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98]"
+              >
+                <Unlock size={20} />
+                Buka Ujian
+              </button>
+          </form>
 
           <button onClick={() => {logout(); navigate('/');}} className="mt-6 text-xs font-bold text-slate-400 hover:text-red-500 flex items-center justify-center gap-1 transition-colors uppercase tracking-wider">
             <LogOut size={14}/> Kembali ke Login

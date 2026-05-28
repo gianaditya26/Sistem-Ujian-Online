@@ -5,7 +5,7 @@ import { cn } from '../../lib/utils';
 import { useState } from 'react';
 
 export default function TeacherLayout() {
-  const { logout, currentUser } = useStore();
+  const { logout, currentUser, siteSettings } = useStore();
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(true);
 
@@ -16,30 +16,37 @@ export default function TeacherLayout() {
 
   const navItems = [
     { path: '/teacher', icon: <LayoutDashboard size={20}/>, label: 'Dashboard' },
-    { path: '/teacher/scan', icon: <QrCode size={20}/>, label: 'Scan QR Siswa' },
   ];
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden font-sans border-slate-200">
       <aside 
         className={cn(
-          "bg-blue-900 text-white transition-all duration-300 ease-in-out z-20 flex flex-col flex-shrink-0 fixed sm:relative h-full",
-          isSidebarOpen ? "w-64" : "w-0 -translate-x-full sm:translate-x-0 sm:w-20"
+          "bg-blue-900 text-white transition-all duration-300 ease-in-out z-30 flex flex-col flex-shrink-0 absolute sm:relative h-full",
+          isSidebarOpen ? "w-64 translate-x-0" : "w-64 -translate-x-full sm:translate-x-0 sm:w-20"
         )}
       >
-        <div className="p-6 flex items-center gap-3 border-b border-blue-800/50 h-20">
-          <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center font-bold text-white text-xl shrink-0">
-             {isSidebarOpen ? 'P' : <QrCode size={20} className="text-white"/>}
+        <div className="p-6 flex items-center justify-between gap-3 border-b border-blue-800/50 h-20">
+          <div className="flex items-center gap-3 min-w-0">
+            {siteSettings.logoImage ? (
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center shadow-sm shrink-0 bg-white p-1">
+                <img src={siteSettings.logoImage} alt="Logo" className="max-w-full max-h-full object-contain" />
+              </div>
+            ) : (
+              <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center font-bold text-white text-xl shrink-0">
+                 {isSidebarOpen ? 'P' : <QrCode size={20} className="text-white"/>}
+              </div>
+            )}
+            {isSidebarOpen && (
+              <div className="min-w-0">
+                <h1 className="text-white font-bold leading-tight uppercase tracking-wider truncate">Pengawas</h1>
+                <p className="text-blue-400 text-[10px] truncate">Portal Ujian</p>
+              </div>
+            )}
           </div>
           {isSidebarOpen && (
-            <div className="min-w-0">
-              <h1 className="text-white font-bold leading-tight uppercase tracking-wider truncate">Pengawas</h1>
-              <p className="text-blue-400 text-[10px] truncate">Portal Ujian</p>
-            </div>
-          )}
-          {isSidebarOpen && (
-            <button onClick={() => setSidebarOpen(false)} className="absolute right-4 text-slate-400 sm:hidden">
-              ✕
+            <button onClick={() => setSidebarOpen(false)} className="sm:hidden text-blue-300 hover:text-white shrink-0">
+              <span className="text-xl">✕</span>
             </button>
           )}
         </div>

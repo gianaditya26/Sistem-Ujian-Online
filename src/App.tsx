@@ -17,12 +17,12 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import ManageSubjects from './pages/admin/ManageSubjects';
 import ManageQuestions from './pages/admin/ManageQuestions';
 import ManageUsers from './pages/admin/ManageUsers';
+import ManagePins from './pages/admin/ManagePins';
 import ViewScores from './pages/admin/ViewScores';
 import Settings from './pages/admin/Settings';
 
 // Teacher Pages
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
-import ScanQR from './pages/teacher/ScanQR';
 
 // Student Pages
 import StudentDashboard from './pages/student/StudentDashboard';
@@ -43,6 +43,7 @@ export default function App() {
           <Route path="subjects" element={<ManageSubjects />} />
           <Route path="questions" element={<ManageQuestions />} />
           <Route path="users" element={<ManageUsers />} />
+          <Route path="pins" element={<ManagePins />} />
           <Route path="scores" element={<ViewScores />} />
           <Route path="settings" element={<Settings />} />
         </Route>
@@ -50,7 +51,6 @@ export default function App() {
         {/* Teacher Routes */}
         <Route path="/teacher" element={currentUser?.role === 'teacher' ? <TeacherLayout /> : <Navigate to="/" />}>
           <Route index element={<TeacherDashboard />} />
-          <Route path="scan" element={<ScanQR />} />
         </Route>
 
         {/* Student Routes */}

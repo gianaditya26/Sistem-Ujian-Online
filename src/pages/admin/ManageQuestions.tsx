@@ -6,7 +6,6 @@ export default function ManageQuestions() {
   const { subjects, questions, addQuestion, deleteQuestion } = useStore();
   const [selectedSubject, setSelectedSubject] = useState(subjects[0]?.id || '');
   const [questionText, setQuestionText] = useState('');
-  const [answerKey, setAnswerKey] = useState('');
   
   const [deviceInfo, setDeviceInfo] = useState({ ip: 'Mendeteksi...', device: 'Mendeteksi...' });
 
@@ -27,21 +26,58 @@ export default function ManageQuestions() {
     }, 1000);
   }, []);
 
+  const parseBulkText = (text: string) => {
+    // Split text by '1.', '2.', '1)', '2)', etc.
+    const blocks = text.split(/(?:^|\n)\s*\d+\s*[\.\)]\s+/);
+    
+    const results = [];
+    for (let block of blocks) {
+       block = block.trim();
+       if (!block) continue;
+
+       // Find the answer key (Kunci Jawaban: B)
+       const regexKey = /(?:kunci\s*jawaban|kunci|jawaban)\s*[:=]?\s*([A-Ea-e])/i;
+       const match = block.match(regexKey);
+       let answerKey = '';
+       let qText = block;
+
+       if (match) {
+         answerKey = match[1].toUpperCase();
+         // Remove the answer key line from the question text
+         qText = block.replace(match[0], '').trim();
+       }
+
+       results.push({
+         text: qText,
+         answerKey: answerKey || '-'
+       });
+    }
+    return results;
+  }
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSubject) return alert("Pilih mata pelajaran dulu!");
     
-    addQuestion({
-      id: `q_${Date.now()}`,
-      subjectId: selectedSubject,
-      text: questionText,
-      answerKey: answerKey,
-      ipAddress: deviceInfo.ip,
-      device: deviceInfo.device
+    const parsedQuestions = parseBulkText(questionText);
+    
+    if (parsedQuestions.length === 0) {
+      alert("Tidak ada format soal yang ditemukan. Gunakan format angka seperti '1. Pertanyaan...'");
+      return;
+    }
+
+    parsedQuestions.forEach((q, index) => {
+      addQuestion({
+        id: `q_${Date.now()}_${index}`,
+        subjectId: selectedSubject,
+        text: q.text,
+        answerKey: q.answerKey,
+        ipAddress: deviceInfo.ip,
+        device: deviceInfo.device
+      });
     });
 
     setQuestionText('');
-    setAnswerKey('');
   };
 
   const subjectQuestions = questions.filter(q => q.subjectId === selectedSubject);
@@ -79,26 +115,17 @@ export default function ManageQuestions() {
               </select>
             </div>
 
-            <div className="pt-2 flex-1 flex flex-col">
-              <label className="text-xs font-bold text-slate-500 mb-2 uppercase">Deskripsi Soal</label>
+            <div className="pt-2 flex-1 flex flex-col mb-4">
+              <label className="text-xs font-bold text-slate-500 mb-2 uppercase flex justify-between">
+                <span>Deskripsi Soal (Bulk Input)</span>
+                <span className="text-[10px] text-blue-500 font-mono font-medium normal-case">Format: 1. Soal... A. ... Kunci: B</span>
+              </label>
               <textarea 
                 value={questionText} 
                 onChange={(e) => setQuestionText(e.target.value)}
-                rows={8}
-                placeholder="Ketikkan soal ujian di sini..."
-                className="flex-1 w-full p-4 bg-slate-50 border border-slate-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900"
-                required
-              />
-            </div>
-
-            <div className="h-24">
-              <label className="text-xs font-bold text-slate-500 mb-2 uppercase">Kunci Jawaban</label>
-              <input 
-                type="text" 
-                value={answerKey} 
-                onChange={(e) => setAnswerKey(e.target.value.toUpperCase())}
-                placeholder="Misal: A / B / C / D / E atau jawaban pendek"
-                className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 font-bold uppercase text-slate-900"
+                rows={12}
+                placeholder={`1. Siapa penemu lampu?\nA. Thomas\nB. Einstein\nC. Tesla\nKunci Jawaban: A\n\n2. 5 + 5?\nA. 1\nB. 10\nKunci: B`}
+                className="flex-1 w-full p-4 bg-slate-50 border border-slate-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 text-slate-900 font-mono text-sm"
                 required
               />
             </div>
@@ -109,7 +136,7 @@ export default function ManageQuestions() {
                 className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-[0.98] uppercase text-sm flex items-center justify-center gap-2"
               >
                 <Save size={18} />
-                Simpan Soal Ke Database
+                Simpan & Rapikan Soal
               </button>
             </div>
           </form>

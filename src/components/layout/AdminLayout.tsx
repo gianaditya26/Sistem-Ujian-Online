@@ -3,12 +3,12 @@ import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useStore } from '../../store';
 import { 
   LayoutDashboard, BookOpen, FileQuestion, Users, 
-  Settings as SettingsIcon, LogOut, Menu, X, ClipboardList
+  Settings as SettingsIcon, LogOut, Menu, X, ClipboardList, KeyRound
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export default function AdminLayout() {
-  const { logout, currentUser } = useStore();
+  const { logout, currentUser, siteSettings } = useStore();
   const navigate = useNavigate();
   const [isSidebarOpen, setSidebarOpen] = useState(true);
 
@@ -22,6 +22,7 @@ export default function AdminLayout() {
     { path: '/admin/subjects', icon: <BookOpen size={20}/>, label: 'Mata Pelajaran' },
     { path: '/admin/questions', icon: <FileQuestion size={20}/>, label: 'Bank Soal' },
     { path: '/admin/users', icon: <Users size={20}/>, label: 'Kelola Siswa' },
+    { path: '/admin/pins', icon: <KeyRound size={20}/>, label: 'Kelola PIN Sesi' },
     { path: '/admin/scores', icon: <ClipboardList size={20}/>, label: 'Nilai Ujian' },
     { path: '/admin/settings', icon: <SettingsIcon size={20}/>, label: 'Pengaturan' },
   ];
@@ -31,19 +32,32 @@ export default function AdminLayout() {
       {/* Sidebar */}
       <aside 
         className={cn(
-          "bg-blue-900 text-white transition-all duration-300 ease-in-out z-20 flex flex-col flex-shrink-0",
-          isSidebarOpen ? "w-64" : "w-0 -translate-x-full lg:translate-x-0 lg:w-20"
+          "bg-blue-900 text-white transition-all duration-300 ease-in-out z-30 flex flex-col flex-shrink-0 absolute lg:relative h-full",
+          isSidebarOpen ? "w-64 translate-x-0" : "w-64 -translate-x-full lg:translate-x-0 lg:w-20"
         )}
       >
-        <div className="p-6 flex items-center gap-3 border-b border-blue-800/50 h-20">
-          <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center font-bold text-white text-xl shrink-0">
-            {isSidebarOpen ? 'C' : <BookOpen size={20} className="text-white"/>}
+        <div className="p-6 flex items-center justify-between gap-3 border-b border-blue-800/50 h-20">
+          <div className="flex items-center gap-3 min-w-0">
+            {siteSettings.logoImage ? (
+              <div className="w-10 h-10 rounded-lg flex items-center justify-center shadow-sm shrink-0 bg-white p-1">
+                <img src={siteSettings.logoImage} alt="Logo" className="max-w-full max-h-full object-contain" />
+              </div>
+            ) : (
+              <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center font-bold text-white text-xl shrink-0">
+                {isSidebarOpen ? 'C' : <BookOpen size={20} className="text-white"/>}
+              </div>
+            )}
+            {isSidebarOpen && (
+              <div className="min-w-0">
+                <h1 className="text-white font-bold leading-tight uppercase tracking-wider truncate">CBT System</h1>
+                <p className="text-blue-400 text-[10px] truncate">v2.4 Enterprise Edition</p>
+              </div>
+            )}
           </div>
           {isSidebarOpen && (
-            <div className="min-w-0">
-              <h1 className="text-white font-bold leading-tight uppercase tracking-wider truncate">CBT System</h1>
-              <p className="text-blue-400 text-[10px] truncate">v2.4 Enterprise Edition</p>
-            </div>
+            <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-blue-300 hover:text-white shrink-0">
+              <X size={20} />
+            </button>
           )}
         </div>
         
