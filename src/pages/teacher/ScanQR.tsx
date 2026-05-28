@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 import { useStore } from '../../store';
 import { CheckCircle2, XCircle, Camera, AlertCircle } from 'lucide-react';
+import { db } from '../../lib/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 export default function ScanQR() {
   const { users, updateUser } = useStore();
@@ -34,7 +36,7 @@ export default function ScanQR() {
     };
   }, [isScanning, scanResult]);
 
-  const verifyQR = (data: string) => {
+  const verifyQR = async (data: string) => {
     try {
       const parsed = JSON.parse(data);
       const { studentId, timestamp } = parsed;
@@ -53,7 +55,19 @@ export default function ScanQR() {
         return;
       }
 
+      // Update local state (for consistency)
       updateUser(student.id, { isVerified: true });
+      
+      // Update Firebase
+      try {
+        await setDoc(doc(db, 'verifications', student.id), {
+          isVerified: true,
+          timestamp: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Firebase write error: ", err);
+      }
+
       setScanResult({ status: 'success', message: `BERHASIL VERIFIKASI! Akses ujian dibuka untuk ${student.name}.` });
 
     } catch (e) {

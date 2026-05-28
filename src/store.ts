@@ -5,6 +5,7 @@ export type Role = 'admin' | 'teacher' | 'student';
 export interface User {
   id: string;
   username: string;
+  password?: string;
   role: Role;
   name: string;
   isVerified?: boolean; // For student QR verification
@@ -66,6 +67,7 @@ interface AppState {
     heroTitle: string;
     institutionName: string;
     bgImage: string;
+    logoImage?: string;
   };
   updateSiteSettings: (settings: Partial<AppState['siteSettings']>) => void;
 }

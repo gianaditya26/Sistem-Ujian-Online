@@ -16,9 +16,15 @@ export default function StudentLayout() {
     <div className="flex flex-col min-h-screen bg-slate-50 font-sans selection:bg-blue-100 selection:text-blue-900 border-slate-200 text-slate-900">
       <header className="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-8 z-10 shrink-0 sticky top-0">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center font-bold text-white shadow-sm shadow-blue-500/20">
-             <BookOpen size={24} />
-          </div>
+          {siteSettings.logoImage ? (
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-sm border border-slate-100 bg-white p-1">
+              <img src={siteSettings.logoImage} alt="Logo" className="max-w-full max-h-full object-contain" />
+            </div>
+          ) : (
+            <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center font-bold text-white shadow-sm shadow-blue-500/20">
+               <BookOpen size={24} />
+            </div>
+          )}
           <div>
             <h1 className="font-bold text-slate-800 text-lg uppercase tracking-wider">CBT Portal</h1>
             <p className="text-xs text-slate-500 font-medium">{siteSettings.institutionName}</p>

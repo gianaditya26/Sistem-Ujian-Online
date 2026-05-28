@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useStore, User } from '../../store';
-import { Plus, Trash2, Edit2, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { Plus, Trash2, Edit2, ShieldCheck, User as UserIcon, Eye, EyeOff } from 'lucide-react';
 
 export default function ManageUsers() {
   const { users, addUser, updateUser, deleteUser } = useStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<Partial<User>>({ username: '', name: '', role: 'student' });
+  const [formData, setFormData] = useState<Partial<User>>({ username: '', name: '', role: 'student', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
 
   const students = users.filter(u => u.role === 'student');
 
@@ -18,6 +19,7 @@ export default function ManageUsers() {
       addUser({
         id: `u_${Date.now()}`,
         username: formData.username!,
+        password: formData.password || 'password123',
         name: formData.name!,
         role: formData.role as any,
         isVerified: false
@@ -25,13 +27,15 @@ export default function ManageUsers() {
     }
     setIsModalOpen(false);
     setEditingId(null);
-    setFormData({ username: '', name: '', role: 'student' });
+    setFormData({ username: '', name: '', role: 'student', password: '' });
+    setShowPassword(false);
   };
 
   const handleEdit = (u: User) => {
     setEditingId(u.id);
-    setFormData({ username: u.username, name: u.name, role: u.role });
+    setFormData({ username: u.username, name: u.name, role: u.role, password: u.password || '' });
     setIsModalOpen(true);
+    setShowPassword(false);
   };
 
   return (
@@ -42,7 +46,7 @@ export default function ManageUsers() {
           <p className="text-slate-500 text-sm mt-1">Tambah, edit, atau hapus data siswa dan pengawas.</p>
         </div>
         <button 
-          onClick={() => { setEditingId(null); setFormData({username:'', name:'', role:'student'}); setIsModalOpen(true); }}
+          onClick={() => { setEditingId(null); setFormData({username:'', name:'', role:'student', password: ''}); setIsModalOpen(true); setShowPassword(false); }}
           className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl font-bold transition-all shadow-lg shadow-blue-500/20 active:scale-95 text-sm uppercase tracking-wider"
         >
           <Plus size={18} />
@@ -127,6 +131,24 @@ export default function ManageUsers() {
                   value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})}
                   className="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none font-mono text-sm"
                 />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                <div className="relative">
+                  <input 
+                    type={showPassword ? 'text' : 'password'} required
+                    value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})}
+                    className="w-full border border-gray-300 rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none font-mono text-sm"
+                    placeholder="Masukkan password"
+                  />
+                  <button 
+                    type="button" 
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Peran Akses</label>

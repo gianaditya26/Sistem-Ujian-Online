@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStore } from '../../store';
 import { Clock, Send, AlertTriangle } from 'lucide-react';
+import { db } from '../../lib/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 export default function ExamRoom() {
   const { subjectId } = useParams();
@@ -88,11 +90,20 @@ export default function ExamRoom() {
   }, [subject]);
 
   // Anti-Cheat Engine
-  const handleCheat = useCallback(() => {
+  const handleCheat = useCallback(async () => {
     if (!subjectId || !currentUser?.id) return;
     recordCheatAttempt(subjectId, currentUser.id);
+    
+    try {
+      await setDoc(doc(db, `examRecords_${subjectId}`, currentUser.id), {
+        status: 'cheated',
+        cheatAttempts: (examRecords[subjectId]?.[currentUser.id]?.cheatAttempts || 0) + 1,
+        timestamp: serverTimestamp()
+      }, { merge: true });
+    } catch(e) { console.error(e) }
+
     navigate('/student/warning');
-  }, [subjectId, currentUser, recordCheatAttempt, navigate]);
+  }, [subjectId, currentUser, recordCheatAttempt, navigate, examRecords]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -118,7 +129,7 @@ export default function ExamRoom() {
     if (subjectId && currentUser) {
       updateExamRecord(subjectId, currentUser.id, { answers });
     }
-  }, [answers]);
+  }, [answers, subjectId, currentUser, updateExamRecord]);
 
   const calculateScore = () => {
     if (subjectQuestions.length === 0) return 0;
@@ -131,16 +142,32 @@ export default function ExamRoom() {
     return Math.round((correct / subjectQuestions.length) * 100);
   };
 
-  const autoSubmit = () => {
+  const saveToFirebase = async (score: number) => {
+    if (!subjectId || !currentUser) return;
+    try {
+      await setDoc(doc(db, `examRecords_${subjectId}`, currentUser.id), {
+        status: 'completed',
+        score,
+        answers,
+        studentName: currentUser.name,
+        timestamp: serverTimestamp()
+      }, { merge: true });
+    } catch(err) {
+      console.error(err);
+    }
+  };
+
+  const autoSubmit = async () => {
     const score = calculateScore();
     if (subjectId && currentUser) {
       updateExamRecord(subjectId, currentUser.id, { status: 'completed', score });
+      await saveToFirebase(score);
     }
     alert("Waktu habis! Jawaban Anda telah dikirim otomatis.");
     navigate('/student');
   };
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!isSubmitEnabled) {
       alert(`Anda belum boleh mengirim jawaban. Tunggu hingga ${(subject!.minSubmitMinutes * 60 - timeElapsed) / 60} menit lagi.`);
@@ -150,6 +177,7 @@ export default function ExamRoom() {
       const score = calculateScore();
       if (subjectId && currentUser) {
         updateExamRecord(subjectId, currentUser.id, { status: 'completed', score });
+        await saveToFirebase(score);
       }
       navigate('/student');
     }

@@ -3,15 +3,28 @@ import { useStore } from '../../store';
 import { useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { Clock, ShieldCheck, Lock, Unlock, RefreshCw, LogOut } from 'lucide-react';
+import { db } from '../../lib/firebase';
+import { doc, onSnapshot } from 'firebase/firestore';
 
 export default function StudentDashboard() {
-  const { currentUser, subjects, examRecords, logout } = useStore();
+  const { currentUser, subjects, examRecords, logout, setVerifiedStatus } = useStore();
   const navigate = useNavigate();
 
   const [qrToken, setQrToken] = useState('');
   const [timeLeft, setTimeLeft] = useState(180); // 3 minutes in seconds
   
   const isVerified = currentUser?.isVerified;
+
+  useEffect(() => {
+    if (currentUser?.id) {
+      const unsub = onSnapshot(doc(db, 'verifications', currentUser.id), (docSnap) => {
+        if (docSnap.exists() && docSnap.data().isVerified) {
+           setVerifiedStatus(true);
+        }
+      });
+      return () => unsub();
+    }
+  }, [currentUser?.id, setVerifiedStatus]);
 
   useEffect(() => {
     if (!isVerified) {
